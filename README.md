@@ -1,0 +1,2 @@
+# Tripsplit
+Expenses sharing
