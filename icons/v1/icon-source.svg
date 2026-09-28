@@ -1,0 +1,13 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#ffffff" stroke-width="18" stroke-linejoin="round">
+    <path d="M256 256 L256 -164 A420 420 0 0 1 655.44 385.79 Z" fill="#4CC9FF"/>
+    <path d="M256 256 L655.44 385.79 A420 420 0 0 1 151.55 662.80 Z" fill="#22E6B4"/>
+    <path d="M256 256 L151.55 662.80 A420 420 0 0 1 -163.18 282.20 Z" fill="#FFC93C"/>
+    <path d="M256 256 L-163.18 282.20 A420 420 0 0 1 -11.72 -67.62 Z" fill="#FF8A3D"/>
+    <path d="M256 256 L-11.72 -67.62 A420 420 0 0 1 256 -164 Z" fill="#FF5C8A"/>
+  </g>
+  <circle cx="256" cy="256" r="112" fill="#ffffff"/>
+  <text x="256" y="258" text-anchor="middle" dominant-baseline="central"
+        font-family="Tahoma, 'Leelawadee UI', 'Segoe UI', sans-serif"
+        font-size="136" font-weight="700" fill="#5B21B6">&#3647;</text>
+</svg>

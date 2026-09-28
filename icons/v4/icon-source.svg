@@ -1,0 +1,13 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#151226"/>
+  <g transform="rotate(-90 256 256)" stroke-width="86" fill="none">
+    <circle cx="256" cy="256" r="150" stroke="#4CC9FF" stroke-dasharray="266.7 942.478" stroke-dashoffset="-8"/>
+    <circle cx="256" cy="256" r="150" stroke="#22E6B4" stroke-dasharray="210.2 942.478" stroke-dashoffset="-290.7"/>
+    <circle cx="256" cy="256" r="150" stroke="#FFC93C" stroke-dasharray="172.5 942.478" stroke-dashoffset="-516.9"/>
+    <circle cx="256" cy="256" r="150" stroke="#FF8A3D" stroke-dasharray="125.4 942.478" stroke-dashoffset="-705.4"/>
+    <circle cx="256" cy="256" r="150" stroke="#FF5C8A" stroke-dasharray="87.7 942.478" stroke-dashoffset="-846.8"/>
+  </g>
+  <text x="256" y="258" text-anchor="middle" dominant-baseline="central"
+        font-family="Tahoma, 'Leelawadee UI', 'Segoe UI', sans-serif"
+        font-size="136" font-weight="700" fill="#ffffff">&#3647;</text>
+</svg>

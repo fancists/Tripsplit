@@ -1,0 +1,12 @@
+name = "tripsplit-sync"
+main = "src/worker.js"
+compatibility_date = "2026-07-01"
+
+# หลังรัน `npx wrangler d1 create tripsplit` ให้ก๊อป database_id ที่ได้มาใส่ตรงนี้
+[[d1_databases]]
+binding = "DB"
+database_name = "tripsplit"
+database_id = "d903ba9b-9b68-45f5-badd-962b6f76c4fa"
+
+[observability]
+enabled = true

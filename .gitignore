@@ -1,0 +1,8 @@
+# Dependencies — restore with `npm install` inside server/
+server/node_modules/
+
+# Local Wrangler dev state (miniflare cache + the local D1 copy)
+server/.wrangler/
+
+# Machine-local Claude Code settings
+.claude/settings.local.json

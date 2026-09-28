@@ -1,0 +1,18 @@
+<!-- TripSplit icon — ใบเสร็จบนวงแหวน 5 สี พื้นม่วง #5A1A9A
+     แก้ไฟล์นี้แล้ว export PNG ตามขนาดใน manifest.json -->
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#5A1A9A"/>
+  <g transform="rotate(-90 256 256)" stroke-width="86" fill="none">
+    <circle cx="256" cy="256" r="150" stroke="#4CC9FF" stroke-dasharray="266.7 942.478" stroke-dashoffset="-8"/>
+    <circle cx="256" cy="256" r="150" stroke="#22E6B4" stroke-dasharray="210.2 942.478" stroke-dashoffset="-290.7"/>
+    <circle cx="256" cy="256" r="150" stroke="#FFC93C" stroke-dasharray="172.5 942.478" stroke-dashoffset="-516.9"/>
+    <circle cx="256" cy="256" r="150" stroke="#FF8A3D" stroke-dasharray="125.4 942.478" stroke-dashoffset="-705.4"/>
+    <circle cx="256" cy="256" r="150" stroke="#FF5C8A" stroke-dasharray="87.7 942.478" stroke-dashoffset="-846.8"/>
+  </g>
+  <path d="M188 192 H324 V292 L312.7 308 L301.3 292 L290.0 308 L278.7 292 L267.3 308 L256.0 292 L244.7 308 L233.3 292 L222.0 308 L210.7 292 L199.3 308 L188.0 292 Z" fill="#ffffff"/>
+  <g fill="#5A1A9A">
+    <rect x="208" y="214" width="60" height="12" rx="6"/>
+    <rect x="208" y="238" width="96" height="12" rx="6"/>
+    <rect x="208" y="262" width="44" height="12" rx="6"/>
+  </g>
+</svg>
