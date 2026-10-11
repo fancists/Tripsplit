@@ -27,6 +27,12 @@
   var busy = false;
   var sharing = {};      // ทริปที่กำลังสร้างลิงก์อยู่ กันกดซ้ำแล้วได้ทริปซ้ำ
 
+  // นาฬิกา server − นาฬิกาเครื่องนี้ (ms) — updated_at ใช้ตัดสินว่าใครแก้ทีหลัง ถ้าเครื่องไหนนาฬิกาช้า
+  // server จะเมินการแก้ของเครื่องนั้นเงียบ ๆ จึงประทับเวลาด้วยนาฬิกา server แทน
+  var skew = 0;
+  try { skew = Number(localStorage.getItem("ts_skew")) || 0; } catch (e) {}
+  var nowMs = function () { return Date.now() + skew; };
+
   var gid = function () { return Math.random().toString(36).slice(2, 9); };
   var stable = function (o) { return JSON.stringify(o); };
   var metaOf = function (trip) { var m = {}; for (var k in trip) if (k !== "expenses") m[k] = trip[k]; return m; };
@@ -48,10 +54,15 @@
   }
 
   function api(path, opts) {
+    var t0 = Date.now();
     return fetch(API + path, Object.assign({ headers: { "content-type": "application/json" } }, opts))
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (body) {
           if (!r.ok) throw Object.assign(new Error(body.error || ("HTTP " + r.status)), { status: r.status });
+          if (typeof body.now === "number") {
+            skew = Math.round(body.now - (t0 + Date.now()) / 2);
+            try { localStorage.setItem("ts_skew", String(skew)); } catch (e) {}
+          }
           return body;
         });
       });
@@ -155,7 +166,7 @@
     if (metaChanged) { body.meta = meta; body.meta_updated_at = now; }
 
     return api("/trips/" + rec.code + "/sync", { method: "POST", body: JSON.stringify(body) }).then(function (res) {
-      return { tripId: tripId, res: res, pushed: changes.length + (metaChanged ? 1 : 0) };
+      return { tripId: tripId, res: res, sentTrip: trip, pushed: changes.length + (metaChanged ? 1 : 0) };
     });
   }
 
@@ -221,7 +232,7 @@
     if (!linked.length) return Promise.resolve();
 
     busy = true;
-    var now = Date.now();
+    var now = nowMs();
     return Promise.all(linked.map(function (id) { return syncTrip(trips, id, store.trips[id], now).catch(function (err) { return { tripId: id, err: err }; }); }))
       .then(function (results) {
         var cur = app.read() || [];
@@ -236,11 +247,15 @@
             return;
           }
           var rec = store.trips[r.tripId];
+          var metaAt = rec.metaUpdatedAt;
           cur = cur.map(function (t) {
             if (t.id !== r.tripId) return t;
             var merged = applyRemote(t, rec, r.res);
             if (stable(merged) !== stable(t)) changedAny = true;
-            store.trips[r.tripId] = snapshot(merged, rec.code, r.res.rev, rec.metaUpdatedAt || r.res.meta_updated_at || 0);
+            // snapshot = "สิ่งที่ส่งไปจริง + ของที่ server ตอบ" ไม่ใช่ merged เพราะ merged รวมรายการที่ผู้ใช้เพิ่งกรอก
+            // ระหว่างรอ request อยู่ ถ้าจดมันเป็น "ซิงก์แล้ว" รอบหน้าจะไม่ส่ง และอีกเครื่องไม่มีวันเห็น
+            var synced = applyRemote(r.sentTrip, { metaUpdatedAt: metaAt }, r.res);
+            store.trips[r.tripId] = snapshot(synced, rec.code, r.res.rev, rec.metaUpdatedAt || r.res.meta_updated_at || 0);
             return merged;
           });
         });
@@ -386,7 +401,7 @@
 
       status("กำลังสร้างลิงก์…", true);
       sharing[trip.id] = true;
-      var now = Date.now();
+      var now = nowMs();
       api("/trips", {
         method: "POST",
         body: JSON.stringify({
