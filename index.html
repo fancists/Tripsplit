@@ -18,7 +18,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:-apple-system,'Plus Jakarta Sans','Segoe UI',sans-serif}
-body{background:#FBF4FF;min-height:100vh;color:#4A1085}
+html{background:#4A1085}
+/* iOS (standalone/PWA) tints the strip under the status bar from the page background; keep it the header colour. Each screen paints its own CREAM background. */
+body{background:#4A1085;min-height:100vh;color:#4A1085}
 #root{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(27,45,91,0.1);border-radius:2px}
 .btn-main{background:linear-gradient(135deg,#5A1A9A 0%,#A01870 60%,#C42080 100%);color:white;border:none;border-radius:18px;padding:16px 28px;font-size:15px;font-weight:800;cursor:pointer;width:100%;font-family:inherit;letter-spacing:-0.01em;box-shadow:0 6px 20px rgba(27,45,91,0.25);transition:transform 0.15s}
