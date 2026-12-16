@@ -36,6 +36,9 @@ body{background:#4A1085;min-height:100vh;color:#4A1085}
 select.inp option{background:white;color:#4A1085}
 .tab{flex:1;padding:10px 4px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,0.55);transition:all 0.2s;text-align:center;font-family:inherit}
 .tab.on{background:white;color:#6B1FA0;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+/* keep the look, grow only the tappable area to ~44px (vertical only so neighbours never overlap) */
+.btn-ghost,.btn-icon,.tab,.hit{position:relative}
+.btn-ghost::after,.btn-icon::after,.tab::after,.hit::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .chip{display:inline-flex;align-items:center;gap:5px;background:white;border:1.5px solid transparent;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;color:#666;font-family:inherit}
 .chip.on{background:#EDD8FA;border-color:#8B2AB0;color:#6B1AA0}
 .ov{position:fixed;inset:0;z-index:100;background:rgba(15,25,50,0.5);backdrop-filter:blur(14px);display:flex;align-items:flex-end;animation:fadeIn 0.2s ease}
@@ -1927,6 +1930,7 @@ function AddExpModal({
   const [showCatPicker, setShowCatPicker] = useState(false);
   const [showWhoPicker, setShowWhoPicker] = useState(false);
   const [showSplitPicker, setShowSplitPicker] = useState(false);
+  const [tried, setTried] = useState(false); // user has pressed Save with something missing
   const amtRef = useRef(null);
   const amtVal = calcAmount(amount); // null while the sum is half-typed
   const totalAmt = amtVal || 0;
@@ -1936,6 +1940,7 @@ function AddExpModal({
   const remaining = Math.round((totalAmt - customSum) * 100) / 100;
   const customValid = splitType !== 'custom' || Math.abs(remaining) < 0.01 && splitWith.length > 0;
   const canSave = desc.trim() && totalAmt > 0 && paidBy && splitWith.length > 0 && customValid;
+  const missing = [!desc.trim() && 'Description', !(totalAmt > 0) && 'Amount', !paidBy && 'Paid by'].filter(Boolean);
   const PURPLE = '#4A1085';
   const LIGHT = '#F2E6FA';
   const BORDER = '#E2C8F0';
@@ -2031,7 +2036,10 @@ function AddExpModal({
     setCustomAmt(ca);
   }
   function save() {
-    if (!canSave) return;
+    if (!canSave) {
+      setTried(true);
+      return;
+    }
     onSave({
       id: initialData ? initialData.id : Math.random().toString(36).slice(2, 9),
       description: desc.trim(),
@@ -2055,7 +2063,7 @@ function AddExpModal({
     style: {
       fontSize: 11,
       fontWeight: 700,
-      color: color || '#9A7AB8',
+      color: color || '#7B5A99',
       letterSpacing: '0.08em',
       textTransform: 'uppercase',
       marginBottom: 6
@@ -2133,7 +2141,7 @@ function AddExpModal({
       background: canSave ? `linear-gradient(135deg,${PURPLE},#9A2080)` : '#D4BCEC',
       border: 'none',
       borderRadius: 14,
-      padding: '10px 18px',
+      padding: '14px 18px',
       color: 'white',
       fontSize: 14,
       fontWeight: 800,
@@ -2141,21 +2149,21 @@ function AddExpModal({
       fontFamily: 'inherit',
       opacity: canSave ? 1 : 0.7
     }
-  }, "Save \u2713")), /*#__PURE__*/React.createElement("div", {
+  }, "Save \u2713")), tried && !canSave && /*#__PURE__*/React.createElement("div", {
     style: {
       background: '#FFF0F0',
       borderRadius: 10,
       padding: '8px 12px',
       marginBottom: 18,
       fontSize: 12,
-      color: '#E05050',
+      color: '#C0352B',
       fontWeight: 600
     }
-  }, "\u26A0 \u0E01\u0E23\u0E2D\u0E01 ", /*#__PURE__*/React.createElement("span", {
+  }, "\u26A0 ", missing.length ? /*#__PURE__*/React.createElement(React.Fragment, null, "กรอก ", /*#__PURE__*/React.createElement("span", {
     style: {
       fontWeight: 800
     }
-  }, "Description \xB7 Amount \xB7 Paid by"), " \u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14 Save"), /*#__PURE__*/React.createElement("div", {
+  }, missing.join(" \xB7 ")), " ก่อนกด Save") : "ตรวจสอบการแบ่งยอดก่อนกด Save"), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 14
     }
@@ -2201,9 +2209,9 @@ function AddExpModal({
     type: "button",
     onClick: () => op ? insertOp(op) : amtBackspace(),
     style: {
-      width: 40,
+      width: 44,
       flexShrink: 0,
-      padding: '7px 0',
+      padding: '11px 0',
       borderRadius: 10,
       border: `2px solid ${BORDER}`,
       background: 'white',
@@ -2224,7 +2232,7 @@ function AddExpModal({
       borderRadius: 10,
       border: 'none',
       background: amtVal == null ? '#F0E6F8' : PURPLE,
-      color: amtVal == null ? '#9A7AB8' : 'white',
+      color: amtVal == null ? '#7B5A99' : 'white',
       fontFamily: 'inherit',
       fontWeight: 800,
       fontSize: 14,
@@ -2287,7 +2295,7 @@ function AddExpModal({
   }, c.label))))), /*#__PURE__*/React.createElement(FieldRow, {
     label: "Paid by",
     required: true,
-    color: !paidBy ? '#E05050' : '#9A7AB8',
+    color: tried && !paidBy ? '#C0352B' : '#7B5A99',
     value: payer ? `${payer.name}` : null,
     placeholder: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E19\u0E17\u0E35\u0E48\u0E08\u0E48\u0E32\u0E22",
     onTap: () => {
@@ -2420,7 +2428,7 @@ function AddExpModal({
     style: {
       fontSize: 11,
       fontWeight: 700,
-      color: '#9A7AB8',
+      color: '#7B5A99',
       letterSpacing: '0.06em',
       textTransform: 'uppercase',
       marginBottom: 8
@@ -2483,7 +2491,7 @@ function AddExpModal({
     style: {
       fontSize: 11,
       fontWeight: 700,
-      color: '#9A7AB8',
+      color: '#7B5A99',
       textTransform: 'uppercase',
       letterSpacing: '0.06em'
     }
@@ -2550,7 +2558,7 @@ function AddExpModal({
       padding: '8px',
       width: '100%',
       fontSize: 12,
-      color: '#9A7AB8',
+      color: '#7B5A99',
       fontWeight: 700,
       cursor: 'pointer',
       fontFamily: 'inherit'
@@ -2592,7 +2600,7 @@ function AddExpModal({
       fontFamily: 'inherit',
       marginTop: 8
     }
-  }, canSave ? 'Add Expense →' : 'กรอก Description · Amount · Paid by ก่อน')));
+  }, 'Add Expense →')));
 }
 
 
@@ -2624,6 +2632,7 @@ function App() {
     startDate: "",
     endDate: ""
   });
+  const [ntTried, setNtTried] = useState(false); // pressed Create Trip with name/travelers missing
   const [editTrip, setEditTrip] = useState(null);
   const [exportEmail, setExportEmail] = useState("");
   const [copyDone, setCopyDone] = useState(false);
@@ -2653,6 +2662,9 @@ function App() {
     } catch {}
     if (window.TSSync) window.TSSync.poke();
   }, [trips]);
+  useEffect(() => {
+    if (modal !== "addTrip") setNtTried(false);
+  }, [modal]);
   // live sync — sync.js อ่าน trips ผ่าน ref และเขียนกลับด้วย setTrips (attach ครั้งเดียว)
   const tripsRef = useRef(trips);
   tripsRef.current = trips;
@@ -2689,7 +2701,10 @@ function App() {
   const filteredTrips = sortedTrips.filter(t => (!searchQ || t.name.toLowerCase().includes(searchQ.toLowerCase())) && (statusFilter === "all" || (statusFilter === "unsettled" ? isUnsettled(t) : !isUnsettled(t))));
   function addTrip() {
     const ms = newTrip.members.filter(m => m.trim());
-    if (!newTrip.name || !ms.length) return;
+    if (!newTrip.name || !ms.length) {
+      setNtTried(true);
+      return;
+    }
     const t = {
       id: gid(),
       name: newTrip.name,
@@ -2879,7 +2894,7 @@ function App() {
   const FROST = "#F2E6FA";
   const CREAM = "#FBF4FF";
   const BORDER = "#E2C8F0";
-  const MUTED = "#9A7AB8";
+  const MUTED = "#7B5A99";
 
   // ── HOME ──────────────────────────────────────────────────────────────────
   if (screen === "home") return /*#__PURE__*/React.createElement("div", {
@@ -2947,6 +2962,7 @@ function App() {
       lineHeight: 1.1
     }
   }, "Your Trips")), /*#__PURE__*/React.createElement("button", {
+    "aria-label": "Search trips",
     onClick: () => {
       setSearchOpen(p => !p);
       setSearchQ("");
@@ -2955,8 +2971,8 @@ function App() {
       background: "rgba(255,255,255,0.1)",
       border: "none",
       borderRadius: 12,
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -3039,6 +3055,7 @@ function App() {
       padding: "8px 16px 100px"
     }
   }, trips.length > 0 && /*#__PURE__*/React.createElement("button", {
+    className: "hit",
     onClick: () => setStatusFilter(s => {
       const o = ["all", "unsettled", "settled"];
       return o[(o.indexOf(s) + 1) % 3];
@@ -3387,8 +3404,18 @@ function App() {
     onChange: e => setNewTrip(p => ({
       ...p,
       name: e.target.value
-    }))
-  })), /*#__PURE__*/React.createElement("div", {
+    })),
+    style: ntTried && !newTrip.name ? {
+      borderColor: "#C0352B"
+    } : undefined
+  }), ntTried && !newTrip.name && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 600,
+      color: "#C0352B",
+      marginTop: 6
+    }
+  }, "ใส่ชื่อทริปก่อน")), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 14
     }
@@ -3493,8 +3520,12 @@ function App() {
         ...p,
         members: p.members.map((x, j) => j === i ? v : x)
       }));
-    }
+    },
+    style: i === 0 && ntTried && !newTrip.members.some(x => x.trim()) ? {
+      borderColor: "#C0352B"
+    } : undefined
   }), newTrip.members.length > 1 && /*#__PURE__*/React.createElement("button", {
+    "aria-label": "Remove person",
     onClick: () => setNewTrip(p => ({
       ...p,
       members: p.members.filter((_, j) => j !== i)
@@ -3508,7 +3539,14 @@ function App() {
       cursor: "pointer",
       color: "#E05050"
     }
-  }, "\xD7"))), newTrip.members.length < 10 && /*#__PURE__*/React.createElement("button", {
+  }, "\xD7"))), ntTried && !newTrip.members.some(x => x.trim()) && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 600,
+      color: "#C0352B",
+      marginBottom: 8
+    }
+  }, "ใส่ชื่อผู้เดินทางอย่างน้อย 1 คน"), newTrip.members.length < 10 && /*#__PURE__*/React.createElement("button", {
     onClick: () => setNewTrip(p => ({
       ...p,
       members: [...p.members, ""]
@@ -3517,7 +3555,7 @@ function App() {
       background: FROST,
       border: `2px dashed ${BORDER}`,
       borderRadius: 12,
-      padding: "10px",
+      padding: "13px",
       width: "100%",
       color: MUTED,
       fontFamily: "inherit",
@@ -4083,7 +4121,7 @@ function App() {
       }, payer?.name, " \xB7 ", e.splitWith.length, "p \xB7 ", e.splitType === "equal" ? `${tc} ${fmt(e.amount / e.splitWith.length)}/ea` : "custom")), ac !== tc && /*#__PURE__*/React.createElement("div", {
         style: {
           fontSize: 10,
-          color: "#C4CCDF",
+          color: "#7F5FA0",
           marginTop: 1
         }
       }, "\u2248 ", ac, " ", fmt(cv))), /*#__PURE__*/React.createElement("div", {
@@ -4100,7 +4138,7 @@ function App() {
       }, tc, " ", fmt(e.amount)), /*#__PURE__*/React.createElement("div", {
         style: {
           fontSize: 10,
-          color: "#C4CCDF",
+          color: "#7F5FA0",
           marginTop: 2
         }
       }, "detail \u203A"))));
@@ -4507,7 +4545,7 @@ function App() {
       }, /*#__PURE__*/React.createElement("div", {
         style: {
           fontSize: 11,
-          color: "#C4CCDF",
+          color: "#7F5FA0",
           fontWeight: 600
         }
       }, "All in ", tc, ac !== tc ? ` · Display: ${ac}` : ""))), /*#__PURE__*/React.createElement("div", {
@@ -4589,7 +4627,7 @@ function App() {
         }, tc, " ", fmt(s.amount)), ac !== tc && /*#__PURE__*/React.createElement("div", {
           style: {
             fontSize: 10,
-            color: "#C4CCDF",
+            color: "#7F5FA0",
             fontWeight: 600
           }
         }, "≈ ", ac, " ", fmt(cv))), /*#__PURE__*/React.createElement(Av, {
@@ -4696,6 +4734,7 @@ function App() {
           }, trip.cleared ? "Cleared — debts settled ✓" : "Active — balances outstanding")
         ),
         /*#__PURE__*/React.createElement("button", {
+          className: "hit",
           onClick: () => toggleCleared(activeTrip),
           style: {
             background: trip.cleared ? "#E8F9F2" : "#FFF5DC",
@@ -5174,6 +5213,7 @@ function App() {
         setEditTrip(p => ({ ...p, members: p.members.map((x, j) => j === i ? { ...x, name: v } : x) }));
       }
     }), editTrip.members.length > 1 && !memberInUse(m.id) && /*#__PURE__*/React.createElement("button", {
+      "aria-label": "Remove person",
       onClick: () => setEditTrip(p => ({ ...p, members: p.members.filter((_, j) => j !== i) })),
       style: { background: "#FDE8E8", border: "none", borderRadius: 12, padding: "0 14px", fontSize: 18, cursor: "pointer", color: "#E05050" }
     }, "×"), editTrip.members.length > 1 && memberInUse(m.id) && /*#__PURE__*/React.createElement("div", {
