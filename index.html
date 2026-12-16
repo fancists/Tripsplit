@@ -2159,11 +2159,11 @@ function AddExpModal({
       color: '#C0352B',
       fontWeight: 600
     }
-  }, "\u26A0 ", missing.length ? /*#__PURE__*/React.createElement(React.Fragment, null, "กรอก ", /*#__PURE__*/React.createElement("span", {
+  }, "\u26A0 ", missing.length ? /*#__PURE__*/React.createElement(React.Fragment, null, "Fill in ", /*#__PURE__*/React.createElement("span", {
     style: {
       fontWeight: 800
     }
-  }, missing.join(" \xB7 ")), " ก่อนกด Save") : "ตรวจสอบการแบ่งยอดก่อนกด Save"), /*#__PURE__*/React.createElement("div", {
+  }, missing.join(" \xB7 ")), " before saving") : "Check the split amounts before saving"), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 14
     }
@@ -2172,7 +2172,7 @@ function AddExpModal({
     required: true
   }), /*#__PURE__*/React.createElement("input", {
     className: "inp",
-    placeholder: "\u0E0A\u0E37\u0E48\u0E2D\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23 \u0E40\u0E0A\u0E48\u0E19 Pad Thai, Hotel, BTS",
+    placeholder: "e.g. Pad Thai, Hotel, BTS",
     value: desc,
     onChange: e => setDesc(e.target.value),
     style: {
@@ -2224,7 +2224,7 @@ function AddExpModal({
   }, label)), amtHasOp && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: amtEquals,
-    title: 'กดเพื่อสรุปเป็นยอดเดียว',
+    title: 'Tap to turn the sum into a single amount',
     style: {
       flex: 1,
       minWidth: 0,
@@ -2297,7 +2297,7 @@ function AddExpModal({
     required: true,
     color: tried && !paidBy ? '#C0352B' : '#7B5A99',
     value: payer ? `${payer.name}` : null,
-    placeholder: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E19\u0E17\u0E35\u0E48\u0E08\u0E48\u0E32\u0E22",
+    placeholder: "Choose who paid",
     onTap: () => {
       setShowWhoPicker(true);
       setShowCatPicker(false);
@@ -2433,7 +2433,7 @@ function AddExpModal({
       textTransform: 'uppercase',
       marginBottom: 8
     }
-  }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E19\u0E17\u0E35\u0E48\u0E23\u0E48\u0E27\u0E21"), /*#__PURE__*/React.createElement("div", {
+  }, "Choose who is included"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -2495,13 +2495,13 @@ function AddExpModal({
       textTransform: 'uppercase',
       letterSpacing: '0.06em'
     }
-  }, "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E07\u0E34\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E04\u0E19"), /*#__PURE__*/React.createElement("span", {
+  }, "Amount per person"), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 12,
       fontWeight: 700,
       color: Math.abs(remaining) < 0.01 ? '#26a17b' : remaining < 0 ? '#E05050' : '#C9A84C'
     }
-  }, Math.abs(remaining) < 0.01 ? '✓ ครบ' : `เหลือ ${tc} ${fmt(Math.abs(remaining))}`)), splitWith.map(id => {
+  }, Math.abs(remaining) < 0.01 ? '✓ Matches' : `${tc} ${fmt(Math.abs(remaining))} left`)), splitWith.map(id => {
     const m = trip.members.find(x => x.id === id);
     return /*#__PURE__*/React.createElement("div", {
       key: id,
@@ -2563,7 +2563,7 @@ function AddExpModal({
       cursor: 'pointer',
       fontFamily: 'inherit'
     }
-  }, "\u26A1 \u0E41\u0E1A\u0E48\u0E07\u0E40\u0E17\u0E48\u0E32\u0E46 \u0E01\u0E31\u0E19")), splitType === 'equal' && splitWith.length > 0 && totalAmt > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u26A1 Split equally")), splitType === 'equal' && splitWith.length > 0 && totalAmt > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       background: 'white',
       borderRadius: 12,
@@ -2579,7 +2579,7 @@ function AddExpModal({
       color: '#888',
       fontWeight: 600
     }
-  }, "\u0E41\u0E15\u0E48\u0E25\u0E30\u0E04\u0E19\u0E08\u0E48\u0E32\u0E22"), /*#__PURE__*/React.createElement("span", {
+  }, "Each pays"), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 16,
       fontWeight: 900,
@@ -2850,7 +2850,7 @@ function App() {
     // Fallback: browsers that can't attach a file to email (e.g. desktop)
     if (kind === "pdf") {
       pdfDoc.save(base + "-report.pdf");
-      setExportMsg("⬇️ ดาวน์โหลด PDF แล้ว — แนบในเมลได้เลย");
+      setExportMsg("⬇️ PDF downloaded — attach it to an email");
     } else {
       const body = txtBody.length > 4000 ? txtBody.slice(0, 3800) + "\n\n[Full report in the TripSplit app]" : txtBody;
       window.location.href = "mailto:?subject=" + encodeURIComponent("TripSplit: " + trip.name) + "&body=" + encodeURIComponent(body);
@@ -3410,7 +3410,7 @@ function App() {
       color: "#C0352B",
       marginTop: 6
     }
-  }, "ใส่ชื่อทริปก่อน")), /*#__PURE__*/React.createElement("div", {
+  }, "Enter a trip name")), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 14
     }
@@ -3545,7 +3545,7 @@ function App() {
       color: "#C0352B",
       marginBottom: 8
     }
-  }, "ใส่ชื่อผู้เดินทางอย่างน้อย 1 คน"), newTrip.members.length < 10 && /*#__PURE__*/React.createElement("button", {
+  }, "Add at least 1 traveler"), newTrip.members.length < 10 && /*#__PURE__*/React.createElement("button", {
     onClick: () => setNewTrip(p => ({
       ...p,
       members: [...p.members, ""]
@@ -4956,7 +4956,7 @@ function App() {
         marginBottom: 10,
         lineHeight: 1.4
       }
-    }, "เลือกไฟล์แล้วแชร์ไป Gmail / Line / อีเมล ได้เลย พร้อมไฟล์แนบ"), CAN_SHARE_FILES && /*#__PURE__*/React.createElement("button", {
+    }, "Share the file to Gmail / Line / email, attachment included"), CAN_SHARE_FILES && /*#__PURE__*/React.createElement("button", {
       onClick: () => shareReport("pdf"),
       style: {
         background: NAV,
@@ -4990,7 +4990,7 @@ function App() {
         fontSize: 11,
         color: "rgba(255,255,255,0.6)"
       }
-    }, "ไฟล์ PDF สวย · แนบในเมลได้"))), CAN_SHARE_FILES && /*#__PURE__*/React.createElement("button", {
+    }, "Nicely formatted PDF · attach to email"))), CAN_SHARE_FILES && /*#__PURE__*/React.createElement("button", {
       onClick: () => shareReport("txt"),
       style: {
         background: NAV,
@@ -5025,7 +5025,7 @@ function App() {
         fontSize: 11,
         color: "rgba(255,255,255,0.6)"
       }
-    }, "ตาราง ASCII · ข้อความ"))), /*#__PURE__*/React.createElement("div", {
+    }, "ASCII table · plain text"))), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 12,
         color: MUTED,
@@ -5033,7 +5033,7 @@ function App() {
         marginBottom: 6,
         lineHeight: 1.4
       }
-    }, CAN_SHARE_FILES ? "หรือส่งเป็นข้อความไปหลายอีเมล (คั่นด้วย , )" : "ส่งเป็นข้อความไปหลายอีเมล (คั่นด้วย , )"), /*#__PURE__*/React.createElement("input", {
+    }, CAN_SHARE_FILES ? "Or send as text to several emails (separate with , )" : "Send as text to several emails (separate with , )"), /*#__PURE__*/React.createElement("input", {
       className: "inp",
       type: "text",
       placeholder: "a@email.com, b@email.com",
@@ -5069,7 +5069,7 @@ function App() {
         color: "white",
         fontFamily: "inherit"
       }
-    }, "ส่งอีเมล (ข้อความ)")), /*#__PURE__*/React.createElement("div", {
+    }, "Send email (text)")), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 11,
         fontWeight: 700,
@@ -5088,7 +5088,7 @@ function App() {
     }, [{
       icon: "🔗",
       label: "Share live link",
-      sub: "เพื่อนเปิดลิงก์แล้วกรอกร่วมกันได้",
+      sub: "Friends open the link and add expenses together",
       action: () => window.TSSync && window.TSSync.shareTrip(trip),
       color: "#7C3AED"
     }, {
@@ -5173,7 +5173,7 @@ function App() {
       style: { fontSize: 24, fontWeight: 900, color: NAV, marginBottom: 4 }
     }, "Edit Trip ✏️"), /*#__PURE__*/React.createElement("div", {
       style: { fontSize: 14, color: MUTED, marginBottom: 22 }
-    }, "แก้ชื่อ วันที่ หรือสมาชิก"), /*#__PURE__*/React.createElement("div", {
+    }, "Edit name, dates or members"), /*#__PURE__*/React.createElement("div", {
       style: { marginBottom: 14 }
     }, /*#__PURE__*/React.createElement("label", {
       style: { fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: MUTED, marginBottom: 8, display: "block" }
@@ -5232,7 +5232,7 @@ function App() {
       style: { background: "#FDE8E8", border: "none", borderRadius: 12, padding: "0 14px", fontSize: 18, cursor: "pointer", color: "#E05050" }
     }, "×"), editTrip.members.length > 1 && memberInUse(m.id) && /*#__PURE__*/React.createElement("div", {
       style: { display: "flex", alignItems: "center", padding: "0 10px", fontSize: 10, color: MUTED, whiteSpace: "nowrap" }
-    }, "🔒 มีรายการ"))), editTrip.members.length < 10 && /*#__PURE__*/React.createElement("button", {
+    }, "🔒 Has expenses"))), editTrip.members.length < 10 && /*#__PURE__*/React.createElement("button", {
       onClick: () => setEditTrip(p => ({ ...p, members: [...p.members, { id: gid(), name: "", color: MEMBER_COLORS[p.members.length % MEMBER_COLORS.length] }] })),
       style: { background: FROST, border: `2px dashed ${BORDER}`, borderRadius: 12, padding: "10px", width: "100%", color: MUTED, fontFamily: "inherit", fontWeight: 700, fontSize: 14, cursor: "pointer" }
     }, "+ Add Person")), /*#__PURE__*/React.createElement("button", {
