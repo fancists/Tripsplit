@@ -64,7 +64,7 @@
       pill = document.createElement("div");
       pill.style.cssText =
         "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));" +
-        "z-index:9998;background:#1B2D5B;color:#fff;font:600 12px/1 -apple-system,Segoe UI,Tahoma,sans-serif;" +
+        "z-index:9998;background:#4A1085;color:#fff;font:600 12px/1 -apple-system,Segoe UI,Tahoma,sans-serif;" +
         "padding:9px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;transition:opacity .2s;" +
         "pointer-events:none;max-width:88vw;text-align:center";
       document.body.appendChild(pill);
@@ -76,26 +76,26 @@
   }
 
   function sheet(title, link, code) {
+    // ใช้ class เดิมของแอป (.ov/.sheet/.btn-main/.btn-outline) ให้หน้าตาเป็นชุดเดียวกับ sheet อื่น
     var wrap = document.createElement("div");
-    wrap.style.cssText =
-      "position:fixed;inset:0;z-index:9999;background:rgba(15,18,38,.55);display:flex;align-items:flex-end;" +
-      "justify-content:center;font:400 15px/1.5 -apple-system,Segoe UI,Tahoma,sans-serif";
+    wrap.className = "ov";
+    wrap.style.zIndex = "9999";
     var card = document.createElement("div");
-    card.style.cssText =
-      "background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));" +
-      "box-shadow:0 -8px 30px rgba(0,0,0,.2)";
+    card.className = "sheet";
     card.innerHTML =
-      '<div style="font:800 17px/1.3 inherit;color:#1B2D5B;margin-bottom:6px">' + title + "</div>" +
-      '<div style="color:#5b6480;font-size:13px;margin-bottom:14px">ส่งลิงก์ให้เพื่อน หรือบอกรหัสให้เขากดปุ่ม “รหัสทริป” ในแอปแล้วพิมพ์เอง (จำเป็นบน iPhone ที่ติดตั้งแอปลงหน้าจอไว้)</div>' +
-      '<div style="font:700 11px inherit;color:#8b93ab;letter-spacing:.08em;margin-bottom:6px">รหัสทริป</div>' +
-      '<div id="tsq" style="background:#f3f4f8;border-radius:12px;padding:14px;font:800 26px/1 ui-monospace,monospace;letter-spacing:.22em;text-align:center;color:#5A1A9A;margin-bottom:12px"></div>' +
-      '<div style="font:700 11px inherit;color:#8b93ab;letter-spacing:.08em;margin-bottom:6px">ลิงก์</div>' +
-      '<div id="tsl" style="word-break:break-all;background:#f3f4f8;border-radius:12px;padding:12px;font:600 13px/1.45 ui-monospace,monospace;color:#2b3557;margin-bottom:14px"></div>' +
+      '<div class="sheet-handle"></div>' +
+      '<div style="font-size:24px;font-weight:900;line-height:1.2;color:#4A1085;margin-bottom:6px;overflow-wrap:anywhere"></div>' +
+      '<div style="color:#7B5A99;font-size:13px;margin-bottom:16px">Send the link to your friends, or give them the code to type under “Join code” in the app (needed on iPhone when the app is installed to the home screen)</div>' +
+      '<div style="font-size:11px;font-weight:700;color:#7B5A99;letter-spacing:.08em;margin-bottom:6px">TRIP CODE</div>' +
+      '<div id="tsq" style="background:#F2E6FA;border-radius:14px;padding:14px;font:800 26px/1 ui-monospace,monospace;letter-spacing:.22em;text-align:center;color:#4A1085;margin-bottom:14px"></div>' +
+      '<div style="font-size:11px;font-weight:700;color:#7B5A99;letter-spacing:.08em;margin-bottom:6px">LINK</div>' +
+      '<div id="tsl" style="word-break:break-all;background:#fff;border:1.5px solid #E2C8F0;border-radius:14px;padding:12px;font:600 13px/1.45 ui-monospace,monospace;color:#4A1085;margin-bottom:16px"></div>' +
       '<div style="display:flex;gap:8px">' +
-      '<button id="tsc" style="flex:1;background:linear-gradient(135deg,#5A1A9A,#C42080);color:#fff;border:0;border-radius:14px;padding:14px 10px;font:800 14px inherit">คัดลอกลิงก์</button>' +
-      '<button id="tsk" style="flex:1;background:white;border:2px solid #5A1A9A;color:#5A1A9A;border-radius:14px;padding:14px 10px;font:800 14px inherit">คัดลอกรหัส</button>' +
-      '<button id="tsx" style="background:#eceef5;color:#3a4463;border:0;border-radius:14px;padding:14px 16px;font:700 14px inherit">ปิด</button>' +
+      '<button id="tsc" class="btn-main" style="flex:1;width:auto;padding:14px 10px;font-size:14px">Copy link</button>' +
+      '<button id="tsk" class="btn-outline" style="flex:1;padding:14px 10px">Copy code</button>' +
+      '<button id="tsx" class="btn-outline" style="padding:14px 16px">Close</button>' +
       "</div>";
+    card.children[1].textContent = title;
     wrap.appendChild(card);
     document.body.appendChild(wrap);
     card.querySelector("#tsl").textContent = link;
@@ -109,7 +109,7 @@
         var btn = card.querySelector("#" + btnId);
         var label = btn.textContent;
         var done = function () {
-          btn.textContent = "คัดลอกแล้ว ✓";
+          btn.textContent = "Copied ✓";
           setTimeout(function () { btn.textContent = label; }, 2000);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -248,12 +248,12 @@
         saveSync(store);
         if (changedAny) app.write(cur);
 
-        if (gone) status("ทริปนี้ถูกลบจากเซิร์ฟเวอร์แล้ว — เหลือเฉพาะในเครื่อง", true);
-        else if (failed) status("ออฟไลน์ — บันทึกในเครื่องแล้ว จะซิงก์ให้เมื่อเน็ตกลับมา", true);
-        else if (reason === "manual") status("ซิงก์แล้ว ✓");
-        else if (changedAny) status("อัปเดตจากเพื่อนแล้ว ✓");
+        if (gone) status("This trip was deleted from the server — only this device still has it", true);
+        else if (failed) status("Offline — saved on this device, will sync when you are back online", true);
+        else if (reason === "manual") status("Synced ✓");
+        else if (changedAny) status("Updated from your friends ✓");
       })
-      .catch(function () { status("ซิงก์ไม่สำเร็จ — ข้อมูลยังอยู่ในเครื่อง", true); })
+      .catch(function () { status("Sync failed — your data is still on this device", true); })
       .then(function () { busy = false; });
   }
 
@@ -269,7 +269,7 @@
   // (จำเป็นเพราะบน iOS แอปที่ add to home screen แยกที่เก็บข้อมูลจาก Safari
   //  เปิดลิงก์ใน Safari แล้วทริปจะไม่โผล่ในแอปที่ติดตั้งไว้)
   function joinCode(code) {
-    status("กำลังเปิดทริปที่แชร์มา…", true);
+    status("Opening the shared trip…", true);
     return api("/trips/" + code).then(function (res) {
       var work = function () {
         var trips = app.read() || [];
@@ -298,32 +298,30 @@
         store.trips[trip.id] = snapshot(trip, code, res.rev, res.meta_updated_at || 0);
         saveSync(store);
         app.write(next);
-        status("เข้าร่วมทริป " + (trip.name || code) + " แล้ว ✓");
+        status("Joined " + (trip.name || code) + " ✓");
       };
       if (app) work(); else pending = work;
     }, function (err) {
-      status(err.status === 404 ? "ไม่พบทริปนี้ — รหัสอาจพิมพ์ผิด" : "เข้าร่วมทริปไม่สำเร็จ: " + err.message, true);
+      status(err.status === 404 ? "Trip not found — check the code" : "Couldn't join the trip: " + err.message, true);
     });
   }
 
   // กล่องกรอกรหัสทริป (DOM ล้วน — iOS PWA บล็อก prompt())
   function codeSheet() {
     var wrap = document.createElement("div");
-    wrap.style.cssText =
-      "position:fixed;inset:0;z-index:9999;background:rgba(15,18,38,.55);display:flex;align-items:flex-end;" +
-      "justify-content:center;font:400 15px/1.5 -apple-system,Segoe UI,Tahoma,sans-serif";
+    wrap.className = "ov";
+    wrap.style.zIndex = "9999";
     var card = document.createElement("div");
-    card.style.cssText =
-      "background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))";
+    card.className = "sheet";
     card.innerHTML =
-      '<div style="font:800 17px/1.3 inherit;color:#1B2D5B;margin-bottom:6px">เข้าร่วมทริปด้วยรหัส</div>' +
-      '<div style="color:#5b6480;font-size:13px;margin-bottom:14px">ขอรหัส 6 ตัวจากคนที่สร้างทริป (อยู่ท้ายลิงก์ที่เขาแชร์)</div>' +
-      '<input id="tsi" inputmode="latin" autocapitalize="characters" maxlength="6" placeholder="ABC123" ' +
-      'style="width:100%;box-sizing:border-box;border:2px solid #e3e6f0;border-radius:14px;padding:14px;' +
-      'font:800 22px/1 ui-monospace,monospace;letter-spacing:.22em;text-align:center;color:#2b3557;text-transform:uppercase;margin-bottom:14px">' +
+      '<div class="sheet-handle"></div>' +
+      '<div style="font-size:24px;font-weight:900;line-height:1.2;color:#4A1085;margin-bottom:4px">Join code</div>' +
+      '<div style="color:#7B5A99;font-size:14px;margin-bottom:18px">Ask the person who created the trip for the 6-character code (at the end of the link they shared)</div>' +
+      '<input id="tsi" class="inp" inputmode="latin" autocapitalize="characters" maxlength="6" placeholder="ABC123" ' +
+      'style="font:800 22px/1 ui-monospace,monospace;letter-spacing:.22em;text-align:center;color:#4A1085;text-transform:uppercase;margin-bottom:16px">' +
       '<div style="display:flex;gap:10px">' +
-      '<button id="tsj" style="flex:1;background:linear-gradient(135deg,#5A1A9A,#C42080);color:#fff;border:0;border-radius:14px;padding:14px;font:800 15px inherit">เข้าร่วม</button>' +
-      '<button id="tsn" style="background:#eceef5;color:#3a4463;border:0;border-radius:14px;padding:14px 18px;font:700 15px inherit">ปิด</button>' +
+      '<button id="tsj" class="btn-main" style="flex:1;width:auto">Join</button>' +
+      '<button id="tsn" class="btn-outline" style="padding:14px 20px">Close</button>' +
       "</div>";
     wrap.appendChild(card);
     document.body.appendChild(wrap);
@@ -334,7 +332,7 @@
     card.querySelector("#tsn").onclick = close;
     var go = function () {
       var code = (input.value || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
-      if (code.length !== 6) { input.style.borderColor = "#E05050"; return; }
+      if (code.length !== 6) { input.style.borderColor = "#C0352B"; return; }
       close();
       joinCode(code);
     };
@@ -376,15 +374,15 @@
       if (!trip) return;
       // กดซ้ำระหว่างรอ = สร้างทริปซ้ำบน server แล้วแอปผูกกับอันหลัง
       // ลิงก์ที่ส่งไปแล้วจะกลายเป็นทริปกำพร้าที่ไม่มีใครซิงก์ถึง
-      if (sharing[trip.id]) { status("กำลังสร้างลิงก์…", true); return; }
+      if (sharing[trip.id]) { status("Creating link…", true); return; }
       var store = loadSync();
       var rec = store.trips[trip.id];
       var show = function (code) {
-        sheet("แชร์ทริป " + (trip.name || ""), location.origin + location.pathname + "?trip=" + code, code);
+        sheet("Share trip " + (trip.name || ""), location.origin + location.pathname + "?trip=" + code, code);
       };
       if (rec) { show(rec.code); runSync("manual"); return; }
 
-      status("กำลังสร้างลิงก์…", true);
+      status("Creating link…", true);
       sharing[trip.id] = true;
       var now = Date.now();
       api("/trips", {
@@ -398,11 +396,11 @@
         var s = loadSync();
         s.trips[trip.id] = snapshot(trip, res.code, res.rev, res.now);
         saveSync(s);
-        status("สร้างลิงก์แล้ว ✓");
+        status("Link created ✓");
         show(res.code);
       }, function (err) {
         delete sharing[trip.id];
-        status("สร้างลิงก์ไม่สำเร็จ: " + err.message, true);
+        status("Couldn't create link: " + err.message, true);
       });
     },
   };
