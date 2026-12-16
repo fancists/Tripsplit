@@ -310,11 +310,13 @@
   function codeSheet() {
     var wrap = document.createElement("div");
     wrap.className = "ov";
+    // sheet นี้มีช่องกรอก + เปิดคีย์บอร์ดอัตโนมัติ → วางไว้ด้านบนจอ ไม่ให้คีย์บอร์ดบัง (iOS ไม่ดัน fixed element หนี)
     wrap.style.zIndex = "9999";
+    wrap.style.alignItems = "flex-start";
     var card = document.createElement("div");
     card.className = "sheet";
+    card.style.cssText = "margin:calc(env(safe-area-inset-top,0px) + 48px) auto 0;border-radius:28px;padding-top:24px;padding-bottom:24px;animation:fadeIn 0.2s ease;width:calc(100% - 32px)";
     card.innerHTML =
-      '<div class="sheet-handle"></div>' +
       '<div style="font-size:24px;font-weight:900;line-height:1.2;color:#4A1085;margin-bottom:4px">Join code</div>' +
       '<div style="color:#7B5A99;font-size:14px;margin-bottom:18px">Ask the person who created the trip for the 6-character code (at the end of the link they shared)</div>' +
       '<input id="tsi" class="inp" inputmode="latin" autocapitalize="characters" maxlength="6" placeholder="ABC123" ' +
