@@ -1,7 +1,7 @@
 // TripSplit offline cache.
 //
-// The app is self-contained โ€” React is inlined in index.html and the data
-// lives in localStorage โ€” so caching the shell is enough to make it open on a
+// The app is self-contained — React is inlined in index.html and the data
+// lives in localStorage — so caching the shell is enough to make it open on a
 // plane. Everything cross-origin (Google Fonts, the FX rate APIs, the sync
 // Worker) is deliberately left alone: those already degrade on their own when
 // the network is gone, and caching them would only serve stale money figures.
@@ -9,7 +9,7 @@
 // CACHE is rewritten by make-drop.ps1 with a hash of index.html + sync.js on
 // every deploy, so a shipped change always lands in a fresh cache. Editing it
 // here by hand is not needed.
-const CACHE = "tripsplit-88fcd0a880fdfc5a";
+const CACHE = "tripsplit-dd07d3cd80fdfc5a";
 const SHELL = ["./", "./index.html", "./sync.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
