@@ -772,7 +772,7 @@ function(a,b,c){if(!Vd(b))throw Error(n(200));return Wd(null,a,b,!1,c)};Q.unmoun
   useCallback,
   useRef
 } = React;
-const CURRENCIES = ["THB", "USD", "EUR", "GBP", "JPY", "CNY", "AUD", "CAD", "CHF", "INR", "SGD", "HKD", "MXN", "BRL", "KRW", "SEK", "NZD", "ZAR", "AED"];
+const CURRENCIES = ["THB", "USD", "EUR", "GBP", "JPY", "CNY", "TWD", "VND", "MYR", "IDR", "PHP", "AUD", "CAD", "CHF", "INR", "SGD", "HKD", "MXN", "BRL", "KRW", "SEK", "NZD", "ZAR", "AED"];
 // True only where the browser can attach a file to the OS share sheet (mostly
 // mobile). On laptops this is false, so the "Send PDF/Text" share buttons —
 // which would just fall back to a plain download — are hidden to avoid dupes.
@@ -952,6 +952,11 @@ function useRates(base) {
           GBP: 0.0225,
           JPY: 4.27,
           CNY: 0.205,
+          TWD: 0.9,
+          VND: 712,
+          MYR: 0.125,
+          IDR: 456,
+          PHP: 1.62,
           AUD: 0.0437,
           CAD: 0.039,
           CHF: 0.0254,
@@ -4876,7 +4881,7 @@ function App() {
         fontSize: 9,
         marginLeft: 2
       }
-    }, rates[c].toFixed(["JPY", "KRW"].includes(c) ? 0 : 2))))), ac !== tc && /*#__PURE__*/React.createElement("div", {
+    }, (v => v > 0 && v < 0.005 ? v.toPrecision(2) : v.toFixed(["JPY", "KRW", "VND", "IDR"].includes(c) ? 0 : 2))(rates[c]))))), ac !== tc && /*#__PURE__*/React.createElement("div", {
       style: {
         background: FROST,
         borderRadius: 12,
@@ -4890,7 +4895,7 @@ function App() {
         fontWeight: 800,
         color: NAV
       }
-    }, "1 ", tc, " = ", rates[ac]?.toFixed(["JPY", "KRW"].includes(ac) ? 2 : 4) || "—", " ", ac)), /*#__PURE__*/React.createElement("div", {
+    }, "1 ", tc, " = ", rates[ac]?.toFixed(["JPY", "KRW", "VND", "IDR"].includes(ac) ? 2 : 4) || "—", " ", ac)), /*#__PURE__*/React.createElement("div", {
       style: {
         display: "flex",
         gap: 10
