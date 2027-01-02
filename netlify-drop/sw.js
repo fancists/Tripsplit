@@ -9,7 +9,7 @@
 // CACHE is rewritten by make-drop.ps1 with a hash of index.html + sync.js on
 // every deploy, so a shipped change always lands in a fresh cache. Editing it
 // here by hand is not needed.
-const CACHE = "tripsplit-536b3d5c80fdfc5a";
+const CACHE = "tripsplit-ef1bc08580fdfc5a";
 const SHELL = ["./", "./index.html", "./sync.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

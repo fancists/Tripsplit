@@ -900,6 +900,17 @@ const applyAmountInput = (el, commit) => {
   } catch (_) {}
   commit(next);
 };
+// Expense date = createdAt. ymd() gives the local calendar day for <input type="date">;
+// dayToTs() moves a timestamp to another local day and keeps its time of day (so same-day order holds).
+const ymd = t => {
+  const d = new Date(Number(t) || Date.now());
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+const dayToTs = (day, timeFrom) => {
+  const [y, m, d] = day.split("-").map(Number);
+  const t = new Date(Number(timeFrom) || Date.now());
+  return new Date(y, m - 1, d, t.getHours(), t.getMinutes(), t.getSeconds(), t.getMilliseconds()).getTime();
+};
 const fmtDate = d => {
   if (!d) return "";
   const dt = new Date(d);
@@ -1938,6 +1949,7 @@ function AddExpModal({
   const [showWhoPicker, setShowWhoPicker] = useState(false);
   const [showSplitPicker, setShowSplitPicker] = useState(false);
   const [tried, setTried] = useState(false); // user has pressed Save with something missing
+  const [dt, setDt] = useState(() => ymd(initialData ? initialData.createdAt : Date.now()));
   const amtRef = useRef(null);
   const amtVal = calcAmount(amount); // null while the sum is half-typed
   const totalAmt = amtVal || 0;
@@ -2059,7 +2071,11 @@ function AddExpModal({
         o[id] = calcAmount(customAmt[id]) || 0;
         return o;
       }, {}) : {},
-      createdAt: initialData ? initialData.createdAt : Date.now()
+      // untouched (or cleared) date keeps the original timestamp exactly
+      createdAt: (() => {
+        const base = initialData ? Number(initialData.createdAt) || Date.now() : Date.now();
+        return dt && dt !== ymd(base) ? dayToTs(dt, base) : base;
+      })()
     });
   }
   const Label = ({
@@ -2361,6 +2377,20 @@ function AddExpModal({
       color: paidBy === m.id ? PURPLE : '#555'
     }
   }, m.name))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(Label, {
+    text: "Date"
+  }), /*#__PURE__*/React.createElement("input", {
+    className: "inp",
+    type: "date",
+    value: dt,
+    onChange: e => setDt(e.target.value),
+    style: {
+      minWidth: 0
+    }
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 14
     }
@@ -2780,7 +2810,7 @@ function App() {
   function saveExpense(e) {
     setTrips(p => p.map(t => t.id === activeTrip ? {
       ...t,
-      expenses: [...t.expenses, e]
+      expenses: [...t.expenses, e].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
     } : t));
     setModal(null);
   }
@@ -2789,7 +2819,7 @@ function App() {
   function updateExpense(updated) {
     setTrips(p => p.map(t => t.id === activeTrip ? {
       ...t,
-      expenses: t.expenses.map(e => e.id === updated.id ? updated : e)
+      expenses: t.expenses.map(e => e.id === updated.id ? updated : e).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
     } : t));
     setEditingExp(false);
     setSelectedExp(updated);
