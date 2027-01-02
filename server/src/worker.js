@@ -57,12 +57,16 @@ async function readJSON(req) {
  * ตัวชี้ตำแหน่งเป็น rev ที่ server นับเอง ไม่ใช่เวลา — นาฬิกาเครื่องใครเพี้ยนก็ไม่ทำให้ของหลุด
  */
 async function readTrip(db, code, sinceRev = 0) {
-  const trip = await db.prepare("SELECT code, meta, updated_at, rev FROM trips WHERE code = ?").bind(code).first();
+  // อ่านสองคำสั่งใน batch เดียว = ภาพนิ่งเดียวกัน ไม่มีการเขียนแทรกกลางระหว่าง rev กับรายการ
+  const [tripRes, expRes] = await db.batch([
+    db.prepare("SELECT code, meta, updated_at, rev FROM trips WHERE code = ?").bind(code),
+    db
+      .prepare("SELECT id, data, deleted, updated_at, rev FROM expenses WHERE code = ? AND rev > ? ORDER BY rev")
+      .bind(code, sinceRev),
+  ]);
+  const trip = tripRes.results && tripRes.results[0];
   if (!trip) return null;
-  const { results } = await db
-    .prepare("SELECT id, data, deleted, updated_at, rev FROM expenses WHERE code = ? AND rev > ? ORDER BY rev")
-    .bind(code, sinceRev)
-    .all();
+  const results = expRes.results;
   return {
     code: trip.code,
     meta: JSON.parse(trip.meta),
@@ -88,13 +92,9 @@ async function writeChanges(db, code, meta, metaUpdatedAt, expenses) {
   if (!rows.length && !touchMeta) return;
 
   // เดิน rev ของทริปไปหนึ่งขั้น แล้วใช้เลขนั้นประทับทุกแถวในรอบนี้
-  const bumped = await db
-    .prepare("UPDATE trips SET rev = rev + 1 WHERE code = ? RETURNING rev")
-    .bind(code)
-    .first();
-  const rev = bumped ? bumped.rev : 1;
-
-  const stmts = [];
+  // ต้องอยู่ใน batch (= transaction) เดียวกับการเขียนแถว ไม่งั้นมีคนอ่านแทรกหลัง rev ขึ้นแต่แถวยังไม่เข้า
+  // แล้วจำ rev ใหม่ไว้ แถวที่เพิ่งเข้าทีหลังจะหลุดจากเขาถาวร
+  const stmts = [db.prepare("UPDATE trips SET rev = rev + 1 WHERE code = ?").bind(code)];
   if (touchMeta) {
     stmts.push(
       db
@@ -106,7 +106,7 @@ async function writeChanges(db, code, meta, metaUpdatedAt, expenses) {
     stmts.push(
       db
         .prepare(
-          `INSERT INTO expenses (code, id, data, deleted, updated_at, rev) VALUES (?, ?, ?, ?, ?, ?)
+          `INSERT INTO expenses (code, id, data, deleted, updated_at, rev) VALUES (?, ?, ?, ?, ?, (SELECT rev FROM trips WHERE code = ?))
            ON CONFLICT(code, id) DO UPDATE SET
              data       = excluded.data,
              deleted    = excluded.deleted,
@@ -114,10 +114,10 @@ async function writeChanges(db, code, meta, metaUpdatedAt, expenses) {
              rev        = excluded.rev
            WHERE excluded.updated_at > expenses.updated_at`
         )
-        .bind(code, e.id, e.deleted ? null : JSON.stringify(e.data ?? null), e.deleted ? 1 : 0, e.updated_at, rev)
+        .bind(code, e.id, e.deleted ? null : JSON.stringify(e.data ?? null), e.deleted ? 1 : 0, e.updated_at, code)
     );
   }
-  if (stmts.length) await db.batch(stmts);
+  await db.batch(stmts);
 }
 
 export default {

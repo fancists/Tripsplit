@@ -53,9 +53,15 @@
     return { code: code, rev: Number(rev) || 0, metaHash: stable(metaOf(trip)), metaUpdatedAt: metaUpdatedAt, exp: exp };
   }
 
+  var FETCH_TIMEOUT = 20000; // เน็ตค้าง/server ไม่ตอบ → ตัดทิ้งหลัง 20 วิ ไม่งั้น busy ค้างและซิงก์ไม่ทำงานอีกจนกว่าจะปิดแอป
+
   function api(path, opts) {
     var t0 = Date.now();
-    return fetch(API + path, Object.assign({ headers: { "content-type": "application/json" } }, opts))
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, FETCH_TIMEOUT) : null;
+    var init = Object.assign({ headers: { "content-type": "application/json" } }, opts);
+    if (ctl) init.signal = ctl.signal;
+    return fetch(API + path, init)
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (body) {
           if (!r.ok) throw Object.assign(new Error(body.error || ("HTTP " + r.status)), { status: r.status });
@@ -65,6 +71,10 @@
           }
           return body;
         });
+      })
+      .then(function (body) { clearTimeout(timer); return body; }, function (err) {
+        clearTimeout(timer);
+        throw err && err.name === "AbortError" ? new Error("the server took too long to respond") : err;
       });
   }
 
